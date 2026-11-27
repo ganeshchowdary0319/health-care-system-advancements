@@ -1,0 +1,9 @@
+subject_reference,observation_id,effective_datetime,systolic_mm_hg,diastolic_mm_hg
+Patient/demo-1,demo-11,2020-01-15T09:00:00Z,120,72
+Patient/demo-1,demo-12,2022-03-10T09:00:00Z,132,77
+Patient/demo-1,demo-13,2024-06-08T09:00:00Z,117,74
+Patient/demo-2,demo-21,2021-02-01T10:00:00Z,114,75
+Patient/demo-2,demo-22,2023-04-19T10:00:00Z,119,79
+Patient/demo-2,demo-23,2025-07-21T10:00:00Z,123,80
+Patient/demo-3,demo-31,2021-08-25T13:00:00Z,125,80
+Patient/demo-3,demo-32,2024-08-25T13:00:00Z,125,76
