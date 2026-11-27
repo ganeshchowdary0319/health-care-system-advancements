@@ -5,3 +5,5 @@ __pycache__/
 *.csv
 !/demo/blood_pressure_pairs.csv
 /blood_pressure_trend.svg
+
+/_site/
