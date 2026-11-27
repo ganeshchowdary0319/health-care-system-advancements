@@ -6,6 +6,8 @@ Explore blood pressure over time with a Python pipeline, FastAPI, and an interac
 
 ![Dashboard showing cohort medians and a blood pressure timeline for a fictional patient](docs/dashboard-demo.png)
 
+**[Open the live synthetic demo](https://ganeshchowdary0319.github.io/health-care-system-advancements/)**
+
 ## Quick start
 
 From the repository folder, create a virtual environment and start the demo in PowerShell:
