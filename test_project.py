@@ -59,6 +59,41 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.get("/patients/0/timeline"))[0], 422)
 
 
+    async def test_fhir_bundle_through_api(self):
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+            extracted = folder / "fhir_observations.csv"
+            bundle = ROOT / "demo" / "fhir_blood_pressure_bundle.json"
+            await asyncio.to_thread(
+                subprocess.run,
+                [sys.executable, str(ROOT / "extract_fhir_observations.py"), str(bundle), str(extracted)],
+                cwd=folder, check=True,
+            )
+            await asyncio.to_thread(
+                subprocess.run,
+                [sys.executable, str(ROOT / "pair_blood_pressure.py")],
+                cwd=folder, check=True,
+            )
+
+            paired = folder / "blood_pressure_pairs.csv"
+            with patch.dict("os.environ", {"BP_DATA_PATH": str(paired)}):
+                async with app.router.lifespan_context(app):
+                    status, body = await self.get("/patients/1/timeline")
+                    self.assertEqual(status, 200)
+                    readings = json.loads(body)["measurements"]
+                    self.assertEqual(
+                        [(row["systolic_mm_hg"], row["diastolic_mm_hg"]) for row in readings],
+                        [(118, 79), (126, 76)],
+                    )
+                    status, body = await self.get("/cohort/summary")
+                    self.assertEqual(status, 200)
+                    summary = json.loads(body)
+                    self.assertEqual(summary["patients_analyzed"], 1)
+                    self.assertEqual(summary["median_systolic_change_mm_hg"], 8)
+                    self.assertEqual(summary["median_diastolic_change_mm_hg"], -3)
+                    self.assertEqual(summary["median_follow_up_days"], 10)
+
+
 class PairingTests(unittest.TestCase):
     def test_pairs_and_skips_missing_or_duplicate_components(self):
         with tempfile.TemporaryDirectory() as folder:
